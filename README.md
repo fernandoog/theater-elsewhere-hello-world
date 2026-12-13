@@ -72,27 +72,57 @@ Límites de **Media Studio** (solo si publicas al catálogo Meta; no aplican al 
 
 ---
 
-## Alternativas (sin pasar por el catálogo Meta)
+## Preservación: por qué Meta no basta
 
-IMM **no es propiedad de Meta**. Puedes reproducir y, con más trabajo, distribuir fuera de Theater Elsewhere / Media Studio.
+Meta puede retirar Theater Elsewhere, Media Studio o el CDN del catálogo en cualquier momento (ya cerró el UGC de vídeo 180/360 en Quest TV en 2025). El **formato IMM está open source**; el **catálogo hosted por Meta no**.
+
+| Qué se pierde si Meta apaga el servicio | Qué NO depende de Meta |
+|-----------------------------------------|-------------------------|
+| Apps Theater Elsewhere / Media Studio | Spec de facto IMM + ImmViewer (Apache 2.0) |
+| URLs/CDN de las obras del catálogo | Cualquier `.imm` que **tú** tengas en disco |
+| Caché en el headset (privada, ~1 día) | Builds Icosa / Immersive Foundation |
+
+**No hace falta (ni conviene) scrapear el catálogo.** Eso serían obras ajenas. La vía de preservación legítima es:
+
+1. **Entender el formato** (este README + código `libImmImporter`).  
+2. **Tener un player sin Meta** → ImmViewer.  
+3. **Archivar IMM con licencia clara**: samples OSS, **tus** exports de Quill, o ficheros que el autor te dé / publique con permiso.  
+4. Apoyar a [Icosa](https://opencollective.com/icosa), que mantiene el player precisamente por este riesgo.
+
+### Ver IMM sin Theater Elsewhere (ya probado en Quest 2)
+
+Paquete: `org.linuxfoundation.imm.player`  
+Release: [icosa-mirror/IMM](https://github.com/icosa-mirror/IMM/releases) → `ImmViewer-Android-OpenGL-VR.apk`
+
+```powershell
+.\launch-immviewer.ps1
+```
+
+Los `.imm` van a:
+
+```text
+/sdcard/Android/data/org.linuxfoundation.imm.player/files/IMM/
+```
+
+(`default.imm` se carga al arrancar; o el `.imm` más reciente de esa carpeta.)
+
+En PC: descarga `ImmViewer-Windows.zip` del mismo release.
+
+## Alternativas (mapa)
 
 | Objetivo | Camino |
 |----------|--------|
-| Ver `.imm` en PC | [ImmViewer](https://github.com/Immersive-Foundation/IMM) (OpenGL/DX); plugin Unity |
-| Ver `.imm` en Quest sin Theater Elsewhere | Sideload del ImmViewer Android ([icosa-mirror/IMM](https://github.com/icosa-mirror/IMM) documenta `…/files/IMM/`) |
-| Ver `.imm` en Theater Elsewhere sin publicar | **Este repo** (`QUILL_PATH` + ADB) |
-| Crear look Quill | [Quill by Smoothstep](https://quill.art/) — PCVR + Link (gratis); no hay autor standalone Quill |
-| Crear pintura VR **en las gafas** sin Meta | **[Open Brush](https://docs.openbrush.app/)** (ex Tilt Brush) → GLB / `.tilt` → [Icosa Gallery](https://opencollective.com/icosa) |
-| Pipeline DCC | Quill exporta FBX / Alembic / USD hacia Maya, Unity, Blender, etc. |
-| Vídeo 180/360 | YouTube VR, DeoVR (Quest TV UGC de vídeo se cerró en 2025) |
+| Ver `.imm` **sin Meta** en Quest | **ImmViewer** (`launch-immviewer.ps1`) |
+| Ver `.imm` en PC | ImmViewer Windows / macOS; plugins Unity / Godot |
+| Demo rápida con Theater Elsewhere | `launch-hello.ps1` (sigue siendo app Meta) |
+| Crear look Quill | [quill.art](https://quill.art/) — PCVR + Link |
+| Crear en gafas sin Meta | [Open Brush](https://docs.openbrush.app/) → Icosa Gallery (otro formato) |
 
 ```text
 Con Meta     Quill → .imm → Media Studio → Theater Elsewhere
-Sin Meta     .imm → ImmViewer / Unity / sideload / intent local (este repo)
-Otro mundo   Open Brush → GLB/tilt → Icosa Gallery   (no es IMM)
+Sin Meta     .imm en disco → ImmViewer (Quest/PC/Unity/Godot)
+Preservar    tus .imm + ImmViewer + código IMM  (no el CDN de Meta)
 ```
-
-**Resumen:** para *consumir* IMM no hace falta Media Studio. Para *crear* el estilo Quill casi siempre hace falta Quill en PC. Para un ecosistema de creación+publicación 100 % abierto en standalone Quest, hoy Open Brush + Icosa es más maduro; IMM es la vía abierta para **preservar y reproducir** el corpus Quill.
 
 ---
 
@@ -124,9 +154,12 @@ adb shell "sed -i 's/\r$//' /sdcard/launch-hello-theater.sh; sh /sdcard/launch-h
 | Archivo | Descripción |
 |---------|-------------|
 | `hello-world.imm` | Sample Immersive Foundation (`sample1.imm`) |
-| `launch-hello.ps1` | Windows: push + wake + launch |
+| `launch-immviewer.ps1` | **Sin Meta:** instala/abre ImmViewer OSS |
+| `launch-hello.ps1` | Via Theater Elsewhere (`QUILL_PATH`) |
 | `launch-hello.sh` | Launcher en-device / `adb shell` |
 | `LICENSE` | Apache-2.0 |
+
+Los APK de ImmViewer se descargan a `tools/` (ignorados por git; ver releases de icosa-mirror).
 
 ## Cómo funciona el intent
 
