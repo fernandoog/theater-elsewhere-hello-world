@@ -6,25 +6,29 @@ Proyecto mínimo: sube un `.imm` local a una Meta Quest por USB y lo abre dentro
 
 ---
 
-## Historia breve
+## Historia del formato IMM
 
-| Año | Qué pasó |
-|-----|----------|
-| **2015** | En Oculus Story Studio, Iñigo Quilez prototipa **Quill** (hackathon) para que Wesley Allsbrook pinte *Dear Angelica* enteramente en VR. |
-| **2016** | Beta pública de Quill junto a Oculus Touch. |
-| **2018–2019** | Animación frame-by-frame y timeline (Quill 2.0): de sketch a cortometraje VR sin salir del headset. |
-| **2019** | **Quill Theater** en Quest: player de solo lectura ligado a Oculus TV. |
-| **2021** | Meta cede Quill a **Smoothstep** (Quilez). Se open-sourcea el formato de delivery **IMM** + player de referencia ([Immersive-Foundation/IMM](https://github.com/Immersive-Foundation/IMM), Apache 2.0). Quill Theater pasa a llamarse VR Animation Player. |
-| **2024** | Relanzamiento como **[Theater Elsewhere](https://www.meta.com/experiences/theater-elsewhere/2515021945210953/)**: app standalone, Free Fly, >2400 obras, UI one-handed. |
-| **Hoy** | Quill sigue gratis en PCVR ([quill.art](https://quill.art/)). Theater Elsewhere consume IMM. Icosa Foundation preserva builds del player OSS ([icosa-mirror/IMM](https://github.com/icosa-mirror/IMM)). |
+IMM nace del problema de **distribuir cine VR que sigue siendo 3D** hasta el momento de verlo. Un corto Quill no es un MP4: son strokes, capas, audio espacial y timeline. Aplanar eso a vídeo 360 pierde el 6DoF. Hacía falta un formato de *delivery* (como un JPG de la escena inmersiva), no de autoría.
 
-Cadena oficial Meta:
+| Momento | Historia del formato |
+|---------|----------------------|
+| **~2019** | Con **Quill Theater** en Quest, Oculus necesita empaquetar “Quillustrations” para streamear/cargar en el headset. El runtime de distribución que usa ese player es lo que después se conoce como **IMM** (*Immersive Media*): scenegraph + timeline sin comprimir, assets comprimidos, acceso random, contenedores versionados. |
+| **2019–2021** | IMM vive como formato **cerrado** del pipeline Quill → Media Studio / Oculus TV. Playback nativo casi solo en hardware Oculus; fuera de ahí había que exportar a FBX/Alembic/vídeo y perder el player nativo. Obras tempranas entregadas así: *The Remedy*, series como *Tales from Soda Island*, etc. |
+| **Jun 2021** | Aparece el repo público [Immersive-Foundation/IMM](https://github.com/Immersive-Foundation/IMM) (GitHub). |
+| **Sep 2021** | Al ceder Quill a **Smoothstep**, Meta/Smoothstep **open-sourcean IMM** y un player de referencia (Apache 2.0): importer, exporter, ImmViewer (Windows GL/DX), plugin Unity, ruta Android. Objetivo declarado: ampliar el ecosistema de creadores/audiencia y que el playback no quede atrapado solo en Oculus. |
+| **2021–2024** | El formato sigue siendo el paquete que consume el viewer de Quest (VR Animation Player). Spec de facto = código C++ (`libImmImporter` / `libImmExporter`); no hay un RFC byte-a-byte separado. |
+| **Oct 2024** | El viewer Meta se relanza como **[Theater Elsewhere](https://www.meta.com/experiences/theater-elsewhere/2515021945210953/)**; sigue leyendo `.imm` (catálogo curado + uploads vía Media Studio). |
+| **2025–** | **Icosa Foundation** preserva builds reproducibles y deps ([icosa-mirror/IMM](https://github.com/icosa-mirror/IMM)), con miras a Unity/Godot/Web y a que las obras Quill sigan reproducibles si Meta retira el catálogo. |
+
+Idea clave: **IMM no es el formato de proyecto de Quill**; es el de **entrega**. Autoreas en Quill (o con `libImmExporter`), exportas `.imm`, y cualquier player compatible lo reproduce — Theater Elsewhere, ImmViewer OSS, Unity, o este Hello World por ADB.
 
 ```text
-Quill (crear, PCVR) → .imm → Media Studio (web) → Theater Elsewhere (ver en Quest)
+Autoría (cerrada / PCVR)     Entrega (IMM, abierto)        Playback
+Quill / exporter  ────────►  .imm (Immersiv…)  ────────►  Theater Elsewhere
+                                                      └─► ImmViewer / Unity / sideload
 ```
 
-Este repo demuestra solo el último eslabón, **sin** Media Studio: `.imm` en disco → intent `QUILL_PATH` → Theater Elsewhere.
+Este repo usa un `.imm` de sample OSS y lo abre en Theater Elsewhere **sin** pasar por Media Studio.
 
 ---
 
